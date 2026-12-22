@@ -349,7 +349,7 @@ func (fd TTFLight) SupportsScript(id string) (bool, error) {
 // UserFontDir is the location for installed TTF or OTF font files.
 var UserFontDir string
 
-var userFontMetrics = map[string]TTFLight{}
+var userFontMetrics = map[string]TTFLight{} // nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map -- map is filled when user fonts load
 var userFontMetricsLock = &sync.RWMutex{}
 
 // Lazy loading synchronization
