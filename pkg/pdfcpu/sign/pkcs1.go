@@ -333,7 +333,7 @@ func verifyRSASHA1Signature(ra io.ReaderAt, sigDict types.Dict, rsaPubKey *rsa.P
 
 	// Hash signed data (extracted using ByteRange) using SHA-1, 160 Bits = 20 bytes.
 	// #nosec G401 -- SHA-1 is mandated by the legacy profile and is used for verification only.
-	hashed := sha1.Sum(data)
+	hashed := sha1.Sum(data) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-sha1 -- adbe.x509.rsa_sha1 mandates SHA-1, verification only
 
 	// Confirm that the signature was created using the private key corresponding to the public key from the certificate.
 	if err := rsa.VerifyPKCS1v15(rsaPubKey, crypto.SHA1, hashed[:], bb); err != nil {

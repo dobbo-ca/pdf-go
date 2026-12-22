@@ -1391,7 +1391,7 @@ func calcEmbeddedFontsMemoryUsage(ctx *model.Context) error {
 		log.Optimize.Printf("calcEmbeddedFontsMemoryUsage begin: %d fontObjects\n", len(ctx.Optimize.FontObjects))
 	}
 
-	fontFileIndRefs := map[types.IndirectRef]bool{}
+	fontFileIndRefs := map[types.IndirectRef]bool{} // nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map -- map is filled by the callee before iteration
 
 	var objNrs []int
 
@@ -1492,7 +1492,7 @@ func calcRedundantEmbeddedFontsMemoryUsage(ctx *model.Context) error {
 		log.Optimize.Println("calcRedundantEmbeddedFontsMemoryUsage begin")
 	}
 
-	fontFileIndRefs := map[types.IndirectRef]bool{}
+	fontFileIndRefs := map[types.IndirectRef]bool{} // nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map -- map is filled by the callee before iteration
 
 	// Iterate over all duplicate fonts and record font file references.
 	for objectNumber, fontDict := range ctx.Optimize.DuplicateFonts {
