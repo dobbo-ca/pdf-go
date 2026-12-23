@@ -270,8 +270,13 @@ func evaluateDTSTimestamp(
 	if err := contextutil.Check(c); err != nil {
 		return err
 	}
-	if tstInfo.MessageImprint.HashAlgorithm.Algorithm.Equal(pkcs7.OIDDigestAlgorithmSHA1) {
-		noteSHA1Digest(result)
+	for _, oid := range []asn1.ObjectIdentifier{
+		tstInfo.MessageImprint.HashAlgorithm.Algorithm,
+		p7Signer.DigestAlgorithm.Algorithm,
+	} {
+		if hash, err := pkcs7.HashForOID(oid); err == nil && hash == crypto.SHA1 {
+			noteSHA1Digest(result)
+		}
 	}
 	rawToken, err := signatureContents(sigDict)
 	if err != nil {

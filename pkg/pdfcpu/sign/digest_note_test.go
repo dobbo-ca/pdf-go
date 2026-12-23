@@ -114,18 +114,22 @@ func TestValidationResultNotesSHA1Digest(t *testing.T) {
 	})
 
 	for _, tt := range []struct {
-		name string
-		oid  asn1.ObjectIdentifier
-		want bool
+		name    string
+		imprint asn1.ObjectIdentifier
+		signer  asn1.ObjectIdentifier
+		want    bool
 	}{
-		{"SHA-1 document timestamp", pkcs7.OIDDigestAlgorithmSHA1, true},
-		{"SHA-256 document timestamp", pkcs7.OIDDigestAlgorithmSHA256, false},
+		{"SHA-1 document timestamp imprint", pkcs7.OIDDigestAlgorithmSHA1, pkcs7.OIDDigestAlgorithmSHA256, true},
+		{"SHA-1 document timestamp signer", pkcs7.OIDDigestAlgorithmSHA256, pkcs7.OIDDigestAlgorithmSHA1, true},
+		{"SHA-256 document timestamp", pkcs7.OIDDigestAlgorithmSHA256, pkcs7.OIDDigestAlgorithmSHA256, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			issuer, issuerKey := cadesTestIssuer(t)
 			cert, _ := cadesTestSigner(t, issuer, issuerKey, "http://127.0.0.1/crl")
 			var tstInfo TSTInfo
-			tstInfo.MessageImprint.HashAlgorithm.Algorithm = tt.oid
+			tstInfo.MessageImprint.HashAlgorithm.Algorithm = tt.imprint
+			var p7Signer pkcs7.SignerInfo
+			p7Signer.DigestAlgorithm.Algorithm = tt.signer
 			conf := model.NewDefaultConfiguration()
 			conf.Offline = true
 			result := unknownSignatureResult()
@@ -133,7 +137,7 @@ func TestValidationResultNotesSHA1Digest(t *testing.T) {
 			result.Details.AddSigner(signer)
 			err := evaluateDTSTimestamp(t.Context(),
 				types.Dict{"Contents": types.HexLiteral(hex.EncodeToString([]byte("token")))},
-				&tstInfo, &pkcs7.PKCS7{}, pkcs7.SignerInfo{}, nil, cert, []*x509.Certificate{cert},
+				&tstInfo, &pkcs7.PKCS7{}, p7Signer, nil, cert, []*x509.Certificate{cert},
 				x509.NewCertPool(), nil, nil, signer, result,
 				&model.Context{Configuration: conf, XRefTable: &model.XRefTable{}},
 				localSignatureAssessment{})
