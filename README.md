@@ -1,7 +1,7 @@
 # pdf-go
 
 pdf-go is a dobbo-ca-owned hard fork of [pdfcpu](https://github.com/pdfcpu/pdfcpu), kept for
-kleio and byblos. It carries per-parse resource limits so a hostile PDF cannot exhaust memory during a parse.
+byblos. It carries per-parse resource limits so a hostile PDF cannot exhaust memory during a parse.
 We pull upstream changes only when we want them, and nothing is sent upstream. Upstream's Apache-2.0
 LICENSE is kept (upstream has no NOTICE file).
 
