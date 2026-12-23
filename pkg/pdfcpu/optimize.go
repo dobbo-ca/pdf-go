@@ -1391,7 +1391,7 @@ func calcEmbeddedFontsMemoryUsage(ctx *model.Context) error {
 		log.Optimize.Printf("calcEmbeddedFontsMemoryUsage begin: %d fontObjects\n", len(ctx.Optimize.FontObjects))
 	}
 
-	fontFileIndRefs := map[types.IndirectRef]bool{} // nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map -- map is filled by the callee before iteration
+	fontFileIndRefs := map[types.IndirectRef]bool{}
 
 	var objNrs []int
 
@@ -1415,8 +1415,12 @@ func calcEmbeddedFontsMemoryUsage(ctx *model.Context) error {
 			continue
 		}
 
-		if err := processFontFilesForFontDict(ctx.XRefTable, fontObject.FontDict, objNr, fontFileIndRefs); err != nil {
+		ir, err := processFontFilesForFontDict(ctx.XRefTable, fontObject.FontDict, objNr)
+		if err != nil {
 			return fmt.Errorf("font obj#%d: collect font files: %w", objNr, err)
+		}
+		if ir != nil {
+			fontFileIndRefs[*ir] = true
 		}
 	}
 
@@ -1459,8 +1463,8 @@ func fontDescriptorFontFileIndirectObjectRef(fontDescriptorDict types.Dict) *typ
 	return ir
 }
 
-// Record font file objects referenced by this fonts font descriptor for stats and size calculation.
-func processFontFilesForFontDict(xRefTable *model.XRefTable, fontDict types.Dict, objectNumber int, indRefsMap map[types.IndirectRef]bool) error {
+// Return the font file object referenced by this fonts font descriptor, if any, for stats and size calculation.
+func processFontFilesForFontDict(xRefTable *model.XRefTable, fontDict types.Dict, objectNumber int) (*types.IndirectRef, error) {
 	if log.OptimizeEnabled() {
 		log.Optimize.Println("processFontFilesForFontDict begin")
 	}
@@ -1470,20 +1474,19 @@ func processFontFilesForFontDict(xRefTable *model.XRefTable, fontDict types.Dict
 
 	d, err := pdffont.FontDescriptor(xRefTable, fontDict, objectNumber)
 	if err != nil {
-		return fmt.Errorf("font obj#%d: font descriptor: %w", objectNumber, err)
+		return nil, fmt.Errorf("font obj#%d: font descriptor: %w", objectNumber, err)
 	}
 
+	var ir *types.IndirectRef
 	if d != nil {
-		if ir := fontDescriptorFontFileIndirectObjectRef(d); ir != nil {
-			indRefsMap[*ir] = true
-		}
+		ir = fontDescriptorFontFileIndirectObjectRef(d)
 	}
 
 	if log.OptimizeEnabled() {
 		log.Optimize.Println("processFontFilesForFontDict end")
 	}
 
-	return nil
+	return ir, nil
 }
 
 // Calculate amount of memory used by duplicate embedded fonts for stats.
@@ -1492,14 +1495,18 @@ func calcRedundantEmbeddedFontsMemoryUsage(ctx *model.Context) error {
 		log.Optimize.Println("calcRedundantEmbeddedFontsMemoryUsage begin")
 	}
 
-	fontFileIndRefs := map[types.IndirectRef]bool{} // nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map -- map is filled by the callee before iteration
+	fontFileIndRefs := map[types.IndirectRef]bool{}
 
 	// Iterate over all duplicate fonts and record font file references.
 	for objectNumber, fontDict := range ctx.Optimize.DuplicateFonts {
 
 		// Duplicate Fonts have to be embedded, so no check here.
-		if err := processFontFilesForFontDict(ctx.XRefTable, fontDict, objectNumber, fontFileIndRefs); err != nil {
+		ir, err := processFontFilesForFontDict(ctx.XRefTable, fontDict, objectNumber)
+		if err != nil {
 			return fmt.Errorf("duplicate font obj#%d: collect font files: %w", objectNumber, err)
+		}
+		if ir != nil {
+			fontFileIndRefs[*ir] = true
 		}
 
 	}
