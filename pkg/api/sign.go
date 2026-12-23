@@ -437,7 +437,7 @@ func compactSignatureReason(svr *model.SignatureValidationResult) string {
 func compactSignatureProblem(svr *model.SignatureValidationResult) string {
 	const offlineRevocationProblem = "pdfcpu is offline, unable to perform certificate revocation checking"
 	for _, problem := range svr.Problems {
-		if problem != offlineRevocationProblem {
+		if problem != offlineRevocationProblem && problem != model.SHA1DigestProblem {
 			return problem
 		}
 	}

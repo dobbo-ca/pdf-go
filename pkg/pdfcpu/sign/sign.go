@@ -46,6 +46,13 @@ const (
 	certImportHint = "import missing certificates into pdfcpu's local certificate store with \"pdfcpu certificates import <file>\""
 )
 
+// noteSHA1Digest records model.SHA1DigestProblem once per result.
+func noteSHA1Digest(result *model.SignatureValidationResult) {
+	if !slices.Contains(result.Problems, model.SHA1DigestProblem) {
+		result.AddProblem(model.SHA1DigestProblem)
+	}
+}
+
 func parseCertificate(bb []byte) (*x509.Certificate, error) {
 	cert, err := x509.ParseCertificate(bb)
 	if err != nil {

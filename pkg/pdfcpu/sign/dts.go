@@ -270,6 +270,9 @@ func evaluateDTSTimestamp(
 	if err := contextutil.Check(c); err != nil {
 		return err
 	}
+	if tstInfo.MessageImprint.HashAlgorithm.Algorithm.Equal(pkcs7.OIDDigestAlgorithmSHA1) {
+		noteSHA1Digest(result)
+	}
 	rawToken, err := signatureContents(sigDict)
 	if err != nil {
 		return fmt.Errorf("SubFilter ETSI.RFC3161: read timestamp token: %w", err)

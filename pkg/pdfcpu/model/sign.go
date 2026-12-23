@@ -869,6 +869,10 @@ func (sd SignatureDetails) signerOutput() []string {
 	return ss
 }
 
+// SHA1DigestProblem notes that a signature relies on a SHA-1 digest. It does
+// not affect the status or reason of a validation result.
+const SHA1DigestProblem = "signature uses a SHA-1 digest, which is deprecated"
+
 // SignatureValidationResult contains observed signature, certificate,
 // timestamp and revocation evidence together with a local assessment. It is not
 // a legal, regulatory, enterprise-policy or policy-based trust decision.

@@ -181,6 +181,19 @@ func TestCompactDigestPreservesDetailedEvidenceText(t *testing.T) {
 	}
 }
 
+// TestCompactSignatureProblemSkipsSHA1Note keeps the digest note from
+// standing in for the reason shown by the compact output.
+func TestCompactSignatureProblemSkipsSHA1Note(t *testing.T) {
+	const problem = "signer detail"
+	signer := &model.Signer{}
+	signer.AddProblem(problem)
+	result := &model.SignatureValidationResult{Problems: []string{model.SHA1DigestProblem}}
+	result.Details.AddSigner(signer)
+	if got := compactSignatureProblem(result); got != problem {
+		t.Fatalf("got %q, want %q", got, problem)
+	}
+}
+
 // Write returns the configured test error.
 func (w signErrorWriter) Write([]byte) (int, error) {
 	return 0, w.err

@@ -441,6 +441,10 @@ func verifyP7SignerWithContentType(
 	}
 	localAssessment.DigestVerified = true
 	markDocumentUnmodified(result)
+	if !detached {
+		// Embedded content is the SHA-1 digest of the document.
+		noteSHA1Digest(result)
+	}
 
 	applyP7ProfileAssessment(
 		result.Details.SubFilter,
