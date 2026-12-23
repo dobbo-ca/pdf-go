@@ -2133,6 +2133,7 @@ func TestVerifyP7DigestEmbeddedBranches(t *testing.T) {
 	if reason != model.SignatureReasonDocNotModified {
 		t.Fatalf("got reason %s, want %s", reason, model.SignatureReasonDocNotModified)
 	}
+	requireEmbeddedSHA1Note(t, digest[:], data)
 
 	reason, err = verifyP7Digest(pkcs7.SignerInfo{}, digest[:], []byte("modified"), false)
 	if err == nil {

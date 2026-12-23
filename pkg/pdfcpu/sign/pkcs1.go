@@ -100,6 +100,7 @@ func ValidateX509RSASHA1Signature(
 	}
 	signer.Evidence.SignatureAuthenticated = model.True
 	localAssessment.SignatureAuthenticated = true
+	noteSHA1Digest(result)
 
 	if reason == model.SignatureReasonDocNotModified {
 		signer.Evidence.DigestVerified = model.True
