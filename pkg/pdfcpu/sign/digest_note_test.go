@@ -18,6 +18,7 @@ package sign
 
 import (
 	"bytes"
+	"crypto/sha1"
 	"crypto/x509"
 	"encoding/asn1"
 	"encoding/hex"
@@ -77,6 +78,39 @@ func TestValidationResultNotesSHA1Digest(t *testing.T) {
 			t.Fatal(err)
 		}
 		requireSHA1Note(t, result, false)
+	})
+
+	t.Run("SHA-1 detached PKCS7", func(t *testing.T) {
+		issuer, issuerKey := cadesTestIssuer(t)
+		cert, key := cadesTestSigner(t, issuer, issuerKey, "http://127.0.0.1/crl")
+		content := []byte("detached signed data")
+		digest := sha1.Sum(content)
+		signedData, err := pkcs7.NewSignedData()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := signedData.AddSignerChain(cert, key, digest[:], pkcs7.OIDDigestAlgorithmSHA1,
+			[]*x509.Certificate{issuer}, pkcs7.SignerInfoConfig{}); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := signedData.Finish()
+		if err != nil {
+			t.Fatal(err)
+		}
+		p7, err := pkcs7.Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		conf := model.NewDefaultConfiguration()
+		conf.Offline = true
+		ctx := &model.Context{Configuration: conf, XRefTable: &model.XRefTable{}}
+		result := unknownSignatureResult()
+		err = verifyP7SignerWithContentType(t.Context(), p7.Signers[0], p7.Certificates, x509.NewCertPool(),
+			content, content, true, false, false, 0, 0, result, ctx, pkcs7.OIDData, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		requireSHA1Note(t, result, true)
 	})
 
 	for _, tt := range []struct {

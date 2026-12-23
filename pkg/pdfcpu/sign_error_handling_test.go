@@ -30,6 +30,7 @@ import (
 	"errors"
 	"math/big"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -721,7 +722,7 @@ func TestHistoricalSignatureReportingPreservesCryptographicEvidence(t *testing.T
 					tt.wantModified,
 				)
 			}
-			if len(result.Problems) != 0 ||
+			if !slices.Equal(result.Problems, []string{model.SHA1DigestProblem}) ||
 				len(result.Details.Signers) != 1 ||
 				result.Details.Signers[0].CertificatePathStatus != tt.wantPathState {
 				t.Fatalf("signed-byte or certificate evidence was lost: %+v", result)

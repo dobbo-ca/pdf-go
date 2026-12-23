@@ -18,6 +18,7 @@ package sign
 
 import (
 	"context"
+	"crypto"
 	"crypto/x509"
 	"encoding/asn1"
 	"errors"
@@ -441,8 +442,8 @@ func verifyP7SignerWithContentType(
 	}
 	localAssessment.DigestVerified = true
 	markDocumentUnmodified(result)
-	if !detached {
-		// Embedded content is the SHA-1 digest of the document.
+	// Embedded content is the SHA-1 digest of the document.
+	if hash, err := pkcs7.HashForOID(p7Signer.DigestAlgorithm.Algorithm); !detached || (err == nil && hash == crypto.SHA1) {
 		noteSHA1Digest(result)
 	}
 
