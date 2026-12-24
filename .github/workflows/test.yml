@@ -1,7 +1,5 @@
 # pdf-go: hosted runners only
 on:
-  push:
-  pull_request:
   workflow_call:
     inputs:
       ref:
