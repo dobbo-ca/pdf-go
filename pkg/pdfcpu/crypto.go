@@ -227,6 +227,7 @@ func encKey(userpw string, e *model.Enc) (key []byte) {
 	}
 
 	// 2b
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- required by the PDF standard
 	h := md5.New()
 	h.Write(pw)
 
@@ -323,6 +324,7 @@ func key(ownerpw, userpw string, r, l int) (key []byte) {
 	}
 
 	// 3b
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- required by the PDF standard
 	h := md5.New()
 	h.Write(pw)
 	key = h.Sum(nil)
@@ -365,6 +367,7 @@ func o(ctx *model.Context) ([]byte, error) {
 	}
 
 	// 3f
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 	c, err := rc4.NewCipher(key)
 	if err != nil {
 		return nil, err
@@ -381,6 +384,7 @@ func o(ctx *model.Context) ([]byte, error) {
 				keynew[j] ^= byte(i)
 			}
 
+			// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 			c, err := rc4.NewCipher(keynew)
 			if err != nil {
 				return nil, err
@@ -403,6 +407,7 @@ func u(ctx *model.Context) (u []byte, key []byte, err error) {
 
 	key = encKey(userpw, e)
 
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 	c, err := rc4.NewCipher(key)
 	if err != nil {
 		return nil, nil, err
@@ -418,6 +423,7 @@ func u(ctx *model.Context) (u []byte, key []byte, err error) {
 
 	case 3, 4:
 		// 5b
+		// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- required by the PDF standard
 		h := md5.New()
 		h.Reset()
 		h.Write(pad)
@@ -438,6 +444,7 @@ func u(ctx *model.Context) (u []byte, key []byte, err error) {
 				keynew[j] ^= byte(i)
 			}
 
+			// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 			c, err = rc4.NewCipher(keynew)
 			if err != nil {
 				return nil, nil, err
@@ -716,6 +723,7 @@ func validateOwnerPassword(ctx *model.Context) (ok bool, err error) {
 	switch e.R {
 
 	case 2:
+		// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 		c, err = rc4.NewCipher(key)
 		if err != nil {
 			return
@@ -732,6 +740,7 @@ func validateOwnerPassword(ctx *model.Context) (ok bool, err error) {
 				keynew[j] ^= byte(i)
 			}
 
+			// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 			c, err = rc4.NewCipher(keynew)
 			if err != nil {
 				return false, err
@@ -1870,6 +1879,7 @@ func decryptKey(objNumber, generation int, key []byte, aes bool) ([]byte, error)
 		return nil, fmt.Errorf("decrypt key: generation number %d out of range [0,%d]", generation, types.FreeHeadGeneration)
 	}
 
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- required by the PDF standard
 	m := md5.New()
 
 	var objectNumberBytes [8]byte
@@ -1938,6 +1948,7 @@ func applyRC4CipherBytes(b []byte, objNr, genNr int, key []byte, needAES bool) (
 		return nil, err
 	}
 
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 	c, err := rc4.NewCipher(k)
 	if err != nil {
 		return nil, err
@@ -2259,6 +2270,7 @@ func decryptStream(buf []byte, objNr, genNr int, encKey []byte, needAES bool, r 
 }
 
 func applyRC4Bytes(buf, key []byte) ([]byte, error) {
+	// nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-rc4 -- required by the PDF standard
 	c, err := rc4.NewCipher(key)
 	if err != nil {
 		return nil, err
