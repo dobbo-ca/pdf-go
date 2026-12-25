@@ -21,15 +21,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"math/rand"
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf16"
 
 	"golang.org/x/text/encoding/charmap"
@@ -1372,10 +1371,10 @@ func usedGIDsFromCMapIndRef(xRefTable *model.XRefTable, fontName string, cmapInd
 
 func subFontPrefix() string {
 	s := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	var r *rand.Rand = rand.New(rand.NewSource(time.Now().UnixNano()))
 	bb := make([]byte, 6)
-	for i := range bb {
-		bb[i] = s[r.Intn(len(s))]
+	rand.Read(bb) // never returns an error
+	for i, b := range bb {
+		bb[i] = s[int(b)%len(s)]
 	}
 	return string(bb)
 }
