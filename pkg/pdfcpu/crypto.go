@@ -2352,7 +2352,7 @@ func fileID(ctx *model.Context) (types.HexLiteral, error) {
 	// causing them to produce different file identifiers for the same file created at the same time,
 	// but the uniqueness of the identifier is not affected.
 
-	h := md5.New()
+	h := sha256.New()
 
 	// Current timestamp.
 	h.Write([]byte(time.Now().String()))
@@ -2377,7 +2377,8 @@ func fileID(ctx *model.Context) (types.HexLiteral, error) {
 		}
 	}
 
-	m := h.Sum(nil)
+	// Keep the identifier 16 bytes long.
+	m := h.Sum(nil)[:16]
 
 	return types.HexLiteral(strings.ToUpper(hex.EncodeToString(m))), nil
 }
